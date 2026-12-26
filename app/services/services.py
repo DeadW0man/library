@@ -1,3 +1,7 @@
+import hmac
+
+from werkzeug.security import check_password_hash, generate_password_hash
+
 import app.repository.repository as repo
 from app.schemas.schemas import BookResponse, ShareResponse, UserResponse
 
@@ -5,7 +9,22 @@ from app.schemas.schemas import BookResponse, ShareResponse, UserResponse
 def user_row_to_dict(row):
     if not row:
         return None
-    return UserResponse(id=row[0], name=row[1], email=row[2]).model_dump()
+    role = row[4] if len(row) > 4 else 'user'
+    return UserResponse(id=row[0], name=row[1], email=row[2], role=role).model_dump()
+
+
+def _is_password_hash(value):
+    return value.startswith(('scrypt:', 'pbkdf2:'))
+
+
+def _verify_password(stored, password):
+    if _is_password_hash(stored):
+        try:
+            return check_password_hash(stored, password)
+        except ValueError:
+            return False
+    # Старые аккаунты могли сохранить пароль открытым текстом
+    return hmac.compare_digest(stored, password)
 
 
 def book_row_to_dict(row):
@@ -23,16 +42,19 @@ def share_row_to_dict(row):
 def register_user(email, name, password):
     if repo.get_user_by_email(email):
         return "User already exists", 400
-    repo.create_user(name, email, password)
+    repo.create_user(name, email, generate_password_hash(password, method='scrypt'))
     return "Created", 201
 
 
 def login_user(email, password):
-    user = repo.get_user_by_credentials(email, password)
-    if not user:
+    user = repo.get_user_by_email(email)
+    if not user or not _verify_password(user[3], password):
         return "Доступ запрещен", 403
+    if not _is_password_hash(user[3]):
+        repo.update_user_password(user[0], generate_password_hash(password, method='scrypt'))
     session_id = repo.create_session(user[0])
-    return {"user_id": user[0], "session_id": session_id}, 200
+    role = user[4] if len(user) > 4 else 'user'
+    return {"user_id": user[0], "session_id": session_id, "role": role}, 200
 
 
 def get_user(user_id):
@@ -45,6 +67,20 @@ def get_user(user_id):
 def get_all_users():
     users = repo.get_all_users()
     return {"users": [user_row_to_dict(u) for u in users]}, 200
+
+
+def update_user_role(actor_id, user_id, role):
+    actor = repo.get_user_by_id(actor_id)
+    if not actor:
+        return "User not found", 404
+    actor_role = actor[4] if len(actor) > 4 else 'user'
+    if actor_role != 'admin':
+        return "Forbidden", 403
+    if not repo.get_user_by_id(user_id):
+        return "User not found", 404
+
+    repo.update_user_role(user_id, role)
+    return {"user_id": user_id, "role": role}, 200
 
 
 def add_book(owner_id, title, author, release_year):

@@ -2,7 +2,14 @@ from flask import Blueprint, request, jsonify
 from pydantic import ValidationError
 
 from app.repository.repository import get_user_by_session_id
-from app.schemas.schemas import UserRegister, UserLogin, BookCreate, ShareCreate, ShareReturn
+from app.schemas.schemas import (
+    UserRegister,
+    UserLogin,
+    UserRoleUpdate,
+    BookCreate,
+    ShareCreate,
+    ShareReturn,
+)
 import app.services.services as service
 
 api_bp = Blueprint('api', __name__)
@@ -12,7 +19,7 @@ api_bp = Blueprint('api', __name__)
 def add_cors_headers(response):
     response.headers['Access-Control-Allow-Origin'] = '*'
     response.headers['Access-Control-Allow-Headers'] = 'Content-Type, SessionID, Accept'
-    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, DELETE, OPTIONS'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS'
     return response
 
 
@@ -66,6 +73,19 @@ def get_user(user_id):
     if not is_auth_valid():
         return 'Request denied, invalid session', 403
     res, status = service.get_user(user_id)
+    return (jsonify(res) if isinstance(res, dict) else res), status
+
+
+@api_bp.route('/user/<int:user_id>/role', methods=['PATCH'])
+def update_user_role(user_id):
+    if not is_auth_valid():
+        return 'Request denied, invalid session', 403
+    try:
+        data = UserRoleUpdate(**request.json)
+    except ValidationError as e:
+        return jsonify(e.errors()), 400
+    user = get_current_user()
+    res, status = service.update_user_role(user[0], user_id, data.role)
     return (jsonify(res) if isinstance(res, dict) else res), status
 
 

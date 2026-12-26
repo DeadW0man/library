@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr
 
@@ -18,6 +18,11 @@ class UserResponse(BaseModel):
     id: int
     name: str
     email: EmailStr
+    role: Literal['admin', 'moderator', 'user'] = 'user'
+
+
+class UserRoleUpdate(BaseModel):
+    role: Literal['admin', 'moderator', 'user']
 
 
 class BookCreate(BaseModel):

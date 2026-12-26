@@ -6,12 +6,11 @@ services:
     ports:
       - "5000:5000"
     environment:
-      SOLARIS_SQLITE_PATH: /app/data/dev.db
+      # Внешняя/managed PostgreSQL (внутренний адрес Amvera)
+      DATABASE_URL: ${DATABASE_URL:-postgresql://Bookly:sGdawkpGKJ6njJ9DzSxSd3neF3IxSaDbXQh9CoEXymtYG9oclFdw5AeuvWcv@bookly-bookly-nmc3kv:5432/Bookly}
       SOLARIS_HOST: 0.0.0.0
-      SOLARIS_PORT: 5000
+      SOLARIS_PORT: "5000"
       SOLARIS_DEBUG: "0"
-    volumes:
-      - solaris-data:/app/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=2)"]
@@ -19,6 +18,3 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-
-volumes:
-  solaris-data:
