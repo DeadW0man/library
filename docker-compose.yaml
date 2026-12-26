@@ -4,16 +4,25 @@ services:
     image: solaris-app:latest
     container_name: solaris-app
     ports:
-      - "5000:5000"
+      - "${PORT:-3000}:${PORT:-3000}"
     environment:
-      # Внешняя/managed PostgreSQL (внутренний адрес Amvera)
-      DATABASE_URL: ${DATABASE_URL:-postgresql://Bookly:sGdawkpGKJ6njJ9DzSxSd3neF3IxSaDbXQh9CoEXymtYG9oclFdw5AeuvWcv@bookly-bookly-nmc3kv:5432/Bookly}
+      # Все настройки берутся из переменных окружения (Dokploy -> Environment).
+      # Можно задать либо DATABASE_URL, либо отдельные POSTGRES_* переменные.
+      DATABASE_URL: ${DATABASE_URL:-}
+      POSTGRES_HOST: ${POSTGRES_HOST:-}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-}
+      POSTGRES_USER: ${POSTGRES_USER:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      PORT: ${PORT:-3000}
       SOLARIS_HOST: 0.0.0.0
-      SOLARIS_PORT: "5000"
-      SOLARIS_DEBUG: "0"
+      SOLARIS_DEBUG: ${SOLARIS_DEBUG:-0}
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=2)"]
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '3000') + '/', timeout=2)"]
       interval: 30s
       timeout: 5s
       retries: 3

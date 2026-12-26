@@ -1,27 +1,49 @@
+import hashlib
+import logging
 from os import getenv
 
 import psycopg
 from flask import g
+from werkzeug.security import generate_password_hash
 
-# Точка подключения к managed PostgreSQL (Amvera). Можно переопределить через DATABASE_URL.
-DEFAULT_DATABASE_URL = (
-    "postgresql://Bookly:sGdawkpGKJ6njJ9DzSxSd3neF3IxSaDbXQh9CoEXymtYG9oclFdw5AeuvWcv"
-    "@bookly-bookly-nmc3kv:5432/Bookly"
-)
+DEFAULT_ADMIN_NAME = "Administrator"
 
-ADMIN_NAME = "Administrator"
-ADMIN_EMAIL = "admin@books-solaris.sherstde.ru"
-ADMIN_PASSWORD_HASH = (
-    "scrypt:32768:8:1$ehYRthA9AfGwCHew$dd3b723bde70761c9c6572272fd0d39725bac9c6445739e10621fe854d014d"
-    "7979718b94619750e7429d5b1897c28994156cfa225f1b34e90b9764b524d0acac"
-)
-ADMIN_SEED_ID = "2026-12-26_seed_admin"
+logger = logging.getLogger(__name__)
+
+
+def _env(*names, default=None, strip=True):
+    """Возвращает первое непустое значение из переменных окружения."""
+    for name in names:
+        value = getenv(name)
+        if value is not None and value.strip():
+            return value.strip() if strip else value
+    return default
 
 
 def _connect():
-    """Создаёт подключение к PostgreSQL."""
-    database_url = getenv('DATABASE_URL') or DEFAULT_DATABASE_URL
-    return psycopg.connect(database_url)
+    """Создаёт подключение к PostgreSQL по параметрам из переменных окружения."""
+    database_url = _env('DATABASE_URL')
+    if database_url:
+        return psycopg.connect(database_url)
+
+    host = _env('POSTGRES_HOST', 'DB_HOST', 'PGHOST')
+    user = _env('POSTGRES_USER', 'DB_USER', 'PGUSER')
+    password = _env('POSTGRES_PASSWORD', 'DB_PASSWORD', 'PGPASSWORD')
+    dbname = _env('POSTGRES_DB', 'DB_NAME', 'PGDATABASE')
+    port = _env('POSTGRES_PORT', 'DB_PORT', 'PGPORT', default='5432')
+    if not (host and user and password and dbname):
+        raise RuntimeError(
+            "Не заданы параметры подключения к PostgreSQL. "
+            "Укажите DATABASE_URL или POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, "
+            "POSTGRES_USER и POSTGRES_PASSWORD в переменных окружения."
+        )
+    return psycopg.connect(
+        host=host,
+        port=int(port),
+        dbname=dbname,
+        user=user,
+        password=password,
+    )
 
 
 def get_db():
@@ -40,24 +62,44 @@ def close_db(exception=None):
 
 
 def _seed_admin(db) -> None:
-    """Один раз создаёт администратора. Повторный деплой не сбрасывает его пароль."""
+    """Один раз создаёт администратора из ADMIN_*. Повторный деплой не сбрасывает его пароль."""
+    email = _env('ADMIN_EMAIL')
+    password = _env('ADMIN_PASSWORD', strip=False)
+    if not email or not password:
+        logger.warning(
+            "ADMIN_EMAIL и ADMIN_PASSWORD не заданы — администратор по умолчанию не создаётся."
+        )
+        return
+
+    name = _env('ADMIN_NAME', default=DEFAULT_ADMIN_NAME)
+    email_hash = hashlib.sha256(email.lower().encode('utf-8')).hexdigest()[:32]
+    seed_id = f'admin_seed:{email_hash}'
     with db.cursor() as cursor:
         cursor.execute(
-            "INSERT INTO schema_migrations (id) VALUES (%s) ON CONFLICT (id) DO NOTHING RETURNING id;",
-            (ADMIN_SEED_ID,),
+            "SELECT 1 FROM schema_migrations WHERE id = %s;",
+            (seed_id,),
+        )
+        if cursor.fetchone() is not None:
+            db.commit()
+            return
+
+        password_hash = generate_password_hash(password, method='scrypt')
+        cursor.execute(
+            "INSERT INTO schema_migrations (id) VALUES (%s) "
+            "ON CONFLICT (id) DO NOTHING RETURNING id;",
+            (seed_id,),
         )
         if cursor.fetchone() is None:
+            db.commit()
             return
         cursor.execute(
             """
             INSERT INTO users (name, email, password, role)
             VALUES (%s, %s, %s, 'admin')
             ON CONFLICT (email) DO UPDATE
-            SET name = EXCLUDED.name,
-                password = EXCLUDED.password,
-                role = 'admin';
+            SET role = 'admin';
             """,
-            (ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD_HASH),
+            (name, email, password_hash),
         )
     db.commit()
 

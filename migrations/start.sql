@@ -37,23 +37,5 @@ CREATE INDEX IF NOT EXISTS idx_books_owner_id ON books (owner_id);
 CREATE INDEX IF NOT EXISTS idx_shares_giver_id ON shares (giver_id);
 CREATE INDEX IF NOT EXISTS idx_shares_taker_id ON shares (taker_id);
 
--- Первичное создание администратора (выполняется один раз).
--- Пароль: 4raK8Y927GmRqR4dtiQq (хранится только в виде scrypt-хэша).
-DO $$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM schema_migrations WHERE id = '2026-12-26_seed_admin') THEN
-        INSERT INTO users (name, email, password, role)
-        VALUES (
-            'Administrator',
-            'admin@books-solaris.sherstde.ru',
-            'scrypt:32768:8:1$ehYRthA9AfGwCHew$dd3b723bde70761c9c6572272fd0d39725bac9c6445739e10621fe854d014d7979718b94619750e7429d5b1897c28994156cfa225f1b34e90b9764b524d0acac',
-            'admin'
-        )
-        ON CONFLICT (email) DO UPDATE
-        SET name = EXCLUDED.name,
-            password = EXCLUDED.password,
-            role = 'admin';
-
-        INSERT INTO schema_migrations (id) VALUES ('2026-12-26_seed_admin');
-    END IF;
-END $$;
+-- Администратор по умолчанию создаётся приложением при запуске
+-- из переменных окружения ADMIN_NAME, ADMIN_EMAIL и ADMIN_PASSWORD.

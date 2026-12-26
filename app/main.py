@@ -9,10 +9,12 @@ solaris_app.teardown_appcontext(close_db)
 
 
 def run_app() -> None:
+    port = int(getenv('PORT') or getenv('SOLARIS_PORT') or '3000')
+    debug = (getenv('SOLARIS_DEBUG') or getenv('FLASK_DEBUG') or '0').lower() in ('1', 'true', 'yes', 'on')
     solaris_app.run(
         host=getenv('SOLARIS_HOST', '0.0.0.0'),
-        port=int(getenv('SOLARIS_PORT', '5000')),
-        debug=getenv('SOLARIS_DEBUG', '1') == '1'  # в проде выставить 0
+        port=port,
+        debug=debug,
     )
 
 

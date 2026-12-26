@@ -1,7 +1,8 @@
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PORT=3000
 
 WORKDIR /app
 
@@ -16,6 +17,6 @@ RUN useradd -m appuser \
 
 USER appuser
 
-EXPOSE 5000
+EXPOSE 3000
 
 CMD ["python", "-m", "app.main"]
