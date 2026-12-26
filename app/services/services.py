@@ -1,9 +1,12 @@
 import hmac
+import logging
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import app.repository.repository as repo
 from app.schemas.schemas import BookResponse, ShareResponse, UserResponse
+
+logger = logging.getLogger(__name__)
 
 
 def user_row_to_dict(row):
@@ -37,6 +40,19 @@ def share_row_to_dict(row):
     if not row:
         return None
     return ShareResponse(id=row[0], book_id=row[1], giver_id=row[2], taker_id=row[3], final_date=row[4]).model_dump()
+
+
+def check_database():
+    """Возвращает состояние БД для тестовой ручки /api/_/status."""
+    try:
+        status = repo.get_database_status()
+    except Exception:
+        logger.exception("Database health check failed")
+        return {"status": "error", "database": "disconnected"}, 503
+
+    ready = status["schema_ready"] and status["seeded"]
+    status["status"] = "ok" if ready else "degraded"
+    return status, (200 if ready else 503)
 
 
 def register_user(email, name, password):

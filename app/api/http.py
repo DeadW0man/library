@@ -48,6 +48,12 @@ def index():
     return 'Hello from Solaris app'
 
 
+@api_bp.route('/api/_/status', methods=['GET'])
+def database_check():
+    res, status = service.check_database()
+    return jsonify(res), status
+
+
 @api_bp.route('/register', methods=['POST'])
 def register():
     try:

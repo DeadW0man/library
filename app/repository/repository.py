@@ -1,5 +1,57 @@
 from app.db.db import get_db
 
+REQUIRED_TABLES = ('users', 'schema_migrations', 'sessions', 'books', 'shares')
+
+
+def get_database_status():
+    """Проверяет подключение, наличие таблиц и данных администратора."""
+    cursor = get_db().cursor()
+    try:
+        cursor.execute("SELECT current_database();")
+        database_name = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT table_name FROM information_schema.tables "
+            "WHERE table_schema = 'public' AND table_name IN (%s, %s, %s, %s, %s);",
+            REQUIRED_TABLES,
+        )
+        existing_tables = {row[0] for row in cursor.fetchall()}
+        missing_tables = [name for name in REQUIRED_TABLES if name not in existing_tables]
+        status = {
+            "database": "connected",
+            "database_name": database_name,
+            "schema_ready": not missing_tables,
+            "missing_tables": missing_tables,
+        }
+        if missing_tables:
+            status.update({"seeded": False, "admin_exists": False})
+            return status
+
+        cursor.execute("SELECT COUNT(*) FROM users;")
+        users_count = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'admin';")
+        admins_count = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM sessions;")
+        sessions_count = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM books;")
+        books_count = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM shares;")
+        shares_count = cursor.fetchone()[0]
+
+        status.update({
+            "seeded": admins_count > 0,
+            "admin_exists": admins_count > 0,
+            "counts": {
+                "users": users_count,
+                "admins": admins_count,
+                "sessions": sessions_count,
+                "books": books_count,
+                "shares": shares_count,
+            },
+        })
+        return status
+    finally:
+        cursor.close()
+
 
 def get_user_by_id(user_id):
     cursor = get_db().cursor()
