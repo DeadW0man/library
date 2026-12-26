@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel, EmailStr
 
 
@@ -35,7 +37,7 @@ class BookResponse(BaseModel):
 class ShareCreate(BaseModel):
     book_id: int
     taker_id: int
-    final_date: str
+    final_date: Optional[str] = None
 
 
 class ShareReturn(BaseModel):
@@ -47,4 +49,4 @@ class ShareResponse(BaseModel):
     book_id: int
     giver_id: int
     taker_id: int
-    final_date: str
+    final_date: Optional[str] = None

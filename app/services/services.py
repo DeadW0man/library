@@ -53,8 +53,9 @@ def add_book(owner_id, title, author, release_year):
 
 
 def get_all_books():
-    books = repo.get_all_books()
-    return {"books": [book_row_to_dict(b) for b in books]}, 200
+    books = [book_row_to_dict(b) for b in repo.get_all_books()]
+    # старый фронт читает json.book, новый — json.books; отдаём оба ключа
+    return {"book": books, "books": books}, 200
 
 
 def get_book(book_id):
@@ -72,8 +73,11 @@ def delete_book(book_id):
 def share_book(giver_id, book_id, taker_id, final_date):
     if not repo.get_user_by_id(taker_id):
         return "Taker not found", 404
-    if not repo.get_book_by_id(book_id):
+    book = repo.get_book_by_id(book_id)
+    if not book:
         return "Book not found", 404
+    if book[4] != giver_id:
+        return "You are not an owner of the book", 403
 
     share_id = repo.create_share(book_id, giver_id, taker_id, final_date)
     return {"share_id": share_id}, 200
