@@ -1,6 +1,25 @@
+import psycopg
+
 from app.db.db import get_db
 
 REQUIRED_TABLES = ('users', 'schema_migrations', 'sessions', 'books', 'shares')
+
+
+class DuplicateFieldError(ValueError):
+    """Нарушение уникальности поля (например, username или email)."""
+
+    def __init__(self, field):
+        super().__init__(field)
+        self.field = field
+
+
+def _duplicate_field(error):
+    constraint = getattr(getattr(error, 'diag', None), 'constraint_name', '') or ''
+    if 'username' in constraint:
+        return 'username'
+    if 'email' in constraint:
+        return 'email'
+    return 'unknown'
 
 
 def get_database_status():
@@ -67,6 +86,19 @@ def get_user_by_email(email):
     return user
 
 
+def get_user_by_username(username):
+    cursor = get_db().cursor()
+    user = cursor.execute(
+        "SELECT * FROM users "
+        "WHERE username IS NOT NULL "
+        "AND LOWER(LTRIM(username, '@')) = LOWER(LTRIM(%s, '@')) "
+        "LIMIT 1;",
+        (username,),
+    ).fetchone()
+    cursor.close()
+    return user
+
+
 def get_user_by_credentials(email, password):
     cursor = get_db().cursor()
     user = cursor.execute(
@@ -76,12 +108,46 @@ def get_user_by_credentials(email, password):
     return user
 
 
-def create_user(name, email, password):
+def create_user(name, email, password, username=None, avatar_url=None):
     db = get_db()
     cursor = db.cursor()
-    cursor.execute("INSERT INTO users (name, email, password) VALUES (%s, %s, %s);", (name, email, password))
-    db.commit()
-    cursor.close()
+    try:
+        cursor.execute(
+            "INSERT INTO users (name, email, password, username, avatar_url) "
+            "VALUES (%s, %s, %s, %s, %s);",
+            (name, email, password, username, avatar_url),
+        )
+        db.commit()
+    except psycopg.errors.UniqueViolation as error:
+        db.rollback()
+        raise DuplicateFieldError(_duplicate_field(error)) from error
+    finally:
+        cursor.close()
+
+
+def update_user_profile(user_id, updates):
+    allowed = ('name', 'email', 'username', 'avatar_url')
+    items = [(column, value) for column, value in updates.items() if column in allowed]
+    if not items:
+        return get_user_by_id(user_id)
+
+    assignments = ', '.join(f'{column} = %s' for column, _ in items)
+    values = [value for _, value in items]
+    db = get_db()
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            f"UPDATE users SET {assignments} WHERE id = %s RETURNING *;",
+            (*values, user_id),
+        )
+        user = cursor.fetchone()
+        db.commit()
+        return user
+    except psycopg.errors.UniqueViolation as error:
+        db.rollback()
+        raise DuplicateFieldError(_duplicate_field(error)) from error
+    finally:
+        cursor.close()
 
 
 def create_session(user_id):
@@ -142,15 +208,52 @@ def get_all_books():
     return books
 
 
-def create_book(title, author, release_year, owner_id):
+def create_book(
+    title,
+    author,
+    release_year,
+    owner_id,
+    cover_url=None,
+    pages=None,
+    description=None,
+    language=None,
+    genre=None,
+    copies=1,
+):
     db = get_db()
     cursor = db.cursor()
     cursor.execute(
-        "INSERT INTO books(title, author, release_year, owner_id) VALUES (%s, %s, %s, %s);",
-        (title, author, release_year, owner_id),
+        "INSERT INTO books("
+        "title, author, release_year, owner_id, cover_url, pages, description, "
+        "language, genre, copies"
+        ") VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s);",
+        (title, author, release_year, owner_id, cover_url, pages, description, language, genre, copies),
     )
     db.commit()
     cursor.close()
+
+
+def update_book(book_id, updates):
+    allowed = (
+        'title', 'author', 'release_year', 'cover_url', 'pages',
+        'description', 'language', 'genre', 'copies',
+    )
+    items = [(column, value) for column, value in updates.items() if column in allowed]
+    if not items:
+        return get_book_by_id(book_id)
+
+    assignments = ', '.join(f'{column} = %s' for column, _ in items)
+    values = [value for _, value in items]
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        f"UPDATE books SET {assignments} WHERE id = %s RETURNING *;",
+        (*values, book_id),
+    )
+    book = cursor.fetchone()
+    db.commit()
+    cursor.close()
+    return book
 
 
 def delete_book(book_id):

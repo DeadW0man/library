@@ -20,5 +20,11 @@ def run_app() -> None:
 
 if __name__ == '__main__':
     with solaris_app.app_context():
-        prepare_tables()
+        try:
+            prepare_tables()
+        except Exception:
+            # Приложение должно подняться, чтобы /api/_/status мог показать ошибку БД.
+            solaris_app.logger.exception(
+                "Не удалось подключиться к БД или подготовить таблицы при запуске"
+            )
     run_app()

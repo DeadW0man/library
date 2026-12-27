@@ -8,6 +8,8 @@ class User(BaseModel):
     email: str
     password: str
     role: str = 'user'
+    username: Optional[str] = None
+    avatar_url: Optional[str] = None
 
 
 class Session(BaseModel):
@@ -21,6 +23,12 @@ class Book(BaseModel):
     author: str
     release_year: int
     owner_id: int
+    cover_url: Optional[str] = None
+    pages: Optional[int] = None
+    description: Optional[str] = None
+    language: Optional[str] = None
+    genre: Optional[str] = None
+    copies: int = 1
 
 
 class Share(BaseModel):

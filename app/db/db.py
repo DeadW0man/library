@@ -114,11 +114,15 @@ def prepare_tables() -> None:
             email VARCHAR(128) NOT NULL UNIQUE,
             password TEXT NOT NULL,
             role VARCHAR(16) NOT NULL DEFAULT 'user'
-                CHECK (role IN ('admin', 'moderator', 'user'))
+                CHECK (role IN ('admin', 'moderator', 'user')),
+            username VARCHAR(64),
+            avatar_url TEXT
         );
         """,
         # Миграция уже существующей таблицы users (SQLite/PostgreSQL без ролей)
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(16) NOT NULL DEFAULT 'user';",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(64);",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;",
         "ALTER TABLE users ALTER COLUMN password TYPE TEXT;",
         """
         DO $$
@@ -132,6 +136,11 @@ def prepare_tables() -> None:
                     CHECK (role IN ('admin', 'moderator', 'user'));
             END IF;
         END $$;
+        """,
+        """
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_unique
+        ON users (LOWER(LTRIM(username, '@')))
+        WHERE username IS NOT NULL;
         """,
         """
         CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -151,8 +160,44 @@ def prepare_tables() -> None:
             title VARCHAR(128) NOT NULL,
             author VARCHAR(128) NOT NULL,
             release_year INTEGER NOT NULL,
-            owner_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE
+            owner_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            cover_url TEXT,
+            pages INTEGER
+                CONSTRAINT books_pages_check CHECK (pages IS NULL OR pages >= 0),
+            description TEXT,
+            language VARCHAR(128),
+            genre VARCHAR(128),
+            copies INTEGER NOT NULL DEFAULT 1
+                CONSTRAINT books_copies_check CHECK (copies >= 0)
         );
+        """,
+        # Миграция уже существующей таблицы books
+        "ALTER TABLE books ADD COLUMN IF NOT EXISTS cover_url TEXT;",
+        "ALTER TABLE books ADD COLUMN IF NOT EXISTS pages INTEGER;",
+        "ALTER TABLE books ADD COLUMN IF NOT EXISTS description TEXT;",
+        "ALTER TABLE books ADD COLUMN IF NOT EXISTS language VARCHAR(128);",
+        "ALTER TABLE books ADD COLUMN IF NOT EXISTS genre VARCHAR(128);",
+        "ALTER TABLE books ADD COLUMN IF NOT EXISTS copies INTEGER NOT NULL DEFAULT 1;",
+        """
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'books_pages_check' AND conrelid = 'books'::regclass
+            ) THEN
+                ALTER TABLE books
+                    ADD CONSTRAINT books_pages_check
+                    CHECK (pages IS NULL OR pages >= 0);
+            END IF;
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'books_copies_check' AND conrelid = 'books'::regclass
+            ) THEN
+                ALTER TABLE books
+                    ADD CONSTRAINT books_copies_check
+                    CHECK (copies >= 0);
+            END IF;
+        END $$;
         """,
         """
         CREATE TABLE IF NOT EXISTS shares (
