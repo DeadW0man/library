@@ -11,6 +11,10 @@ from app.schemas.schemas import (
     BookUpdate,
     ShareCreate,
     ShareReturn,
+    BookRequestCreate,
+    BookRequestUpdate,
+    ReturnRequestCreate,
+    ReturnRequestUpdate,
 )
 import app.services.services as service
 
@@ -202,6 +206,76 @@ def get_shares():
         return 'Request denied, invalid session', 403
     res, status = service.get_all_shares()
     return jsonify(res), status
+
+
+@api_bp.route('/request', methods=['POST'])
+def create_book_request():
+    if not is_auth_valid():
+        return 'Request denied, invalid session', 403
+    try:
+        data = BookRequestCreate(**request.json)
+    except ValidationError as e:
+        return jsonify(e.errors(include_context=False)), 400
+    user = get_current_user()
+    res, status = service.create_book_request(user[0], data.book_id, data.final_date)
+    return (jsonify(res) if isinstance(res, dict) else res), status
+
+
+@api_bp.route('/requests', methods=['GET'])
+def get_book_requests():
+    if not is_auth_valid():
+        return 'Request denied, invalid session', 403
+    user = get_current_user()
+    res, status = service.get_book_requests(user[0], request.args.get('direction'))
+    return jsonify(res), status
+
+
+@api_bp.route('/request/<int:request_id>', methods=['PATCH'])
+def respond_to_book_request(request_id):
+    if not is_auth_valid():
+        return 'Request denied, invalid session', 403
+    try:
+        data = BookRequestUpdate(**request.json)
+    except ValidationError as e:
+        return jsonify(e.errors(include_context=False)), 400
+    user = get_current_user()
+    res, status = service.respond_to_book_request(user[0], request_id, data.status)
+    return (jsonify(res) if isinstance(res, dict) else res), status
+
+
+@api_bp.route('/return-request', methods=['POST'])
+def create_return_request():
+    if not is_auth_valid():
+        return 'Request denied, invalid session', 403
+    try:
+        data = ReturnRequestCreate(**request.json)
+    except ValidationError as e:
+        return jsonify(e.errors(include_context=False)), 400
+    user = get_current_user()
+    res, status = service.create_return_request(user[0], data.share_id)
+    return (jsonify(res) if isinstance(res, dict) else res), status
+
+
+@api_bp.route('/return-requests', methods=['GET'])
+def get_return_requests():
+    if not is_auth_valid():
+        return 'Request denied, invalid session', 403
+    user = get_current_user()
+    res, status = service.get_return_requests(user[0], request.args.get('direction'))
+    return jsonify(res), status
+
+
+@api_bp.route('/return-request/<int:return_request_id>', methods=['PATCH'])
+def respond_to_return_request(return_request_id):
+    if not is_auth_valid():
+        return 'Request denied, invalid session', 403
+    try:
+        data = ReturnRequestUpdate(**request.json)
+    except ValidationError as e:
+        return jsonify(e.errors(include_context=False)), 400
+    user = get_current_user()
+    res, status = service.respond_to_return_request(user[0], return_request_id, data.status)
+    return (jsonify(res) if isinstance(res, dict) else res), status
 
 
 @api_bp.route('/book/<int:book_id>', methods=['PATCH'])

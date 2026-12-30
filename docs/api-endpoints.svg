@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800">
+<defs>
+  <filter id="shadow" x="-5%" y="-5%" width="110%" height="112%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <linearGradient id="hero" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#eef2ff"/>
+    <stop offset="100%" stop-color="#f8fafc"/>
+  </linearGradient>
+  <style>
+    .title { font: 700 34px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+    .subtitle { font: 400 15px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+    .meta { font: 600 13px 'Segoe UI', Arial, sans-serif; fill: #64748b; }
+    .chip { font: 600 13px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+    .card-title { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+    .pill { font: 700 11px 'Segoe UI', Arial, sans-serif; }
+    .method { font: 700 12px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
+    .path { font: 700 15px 'Consolas', 'Courier New', monospace; fill: #0f172a; }
+    .desc { font: 400 13.2px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+    .resp { font: 600 12.2px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+    .resp-public { font: 600 12.2px 'Segoe UI', Arial, sans-serif; fill: #0f766e; }
+    .body-text { font: 400 13.2px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+    .body-strong { font: 700 13.2px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+    .mono { font: 400 12.8px 'Consolas', 'Courier New', monospace; fill: #334155; }
+    .small { font: 400 12px 'Segoe UI', Arial, sans-serif; fill: #64748b; }
+  </style>
+</defs>
+<rect width="1800" height="1800" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="146" fill="url(#hero)"/>
+<line x1="0" y1="146" x2="1800" y2="146" stroke="#dbe3ef"/>
+<text x="64" y="60" class="title">REST API сервера Bookly</text>
+<text x="64" y="91" class="subtitle">Flask 3 · PostgreSQL 18 · JSON · внешний префикс /api (reverse proxy срезает /api)</text>
+<text x="64" y="119" class="meta">22 ручки: 4 публичных · 18 с проверкой SessionID · CORS включён</text>
+
+<g>
+<rect x="1060" y="46" width="250" height="34" rx="17" fill="#ffffff" stroke="#cbd5e1"/>
+<circle cx="1078" cy="63" r="4" fill="#2563eb"/>
+<text x="1090" y="68" class="chip">SessionID</text>
+<rect x="1390" y="46" width="170" height="34" rx="17" fill="#ffffff" stroke="#cbd5e1"/>
+<circle cx="1408" cy="63" r="4" fill="#2563eb"/>
+<text x="1420" y="68" class="chip">CORS: *</text>
+<rect x="1600" y="46" width="130" height="34" rx="17" fill="#ffffff" stroke="#cbd5e1"/>
+<circle cx="1618" cy="63" r="4" fill="#2563eb"/>
+<text x="1630" y="68" class="chip">JSON</text>
+</g>
+<g filter="url(#shadow)"><rect x="64" y="170" width="812" height="328" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="82" y="187" width="5" height="20" rx="2.5" fill="#0f766e"/>
+<text x="98" y="203" class="card-title">Публичные ручки</text>
+<rect x="745" y="185" width="113" height="24" rx="12" fill="#ccfbf1"/>
+<text x="801.5" y="201" text-anchor="middle" class="pill" fill="#0f766e">без SessionID</text>
+<line x1="64" y1="222" x2="876" y2="222" stroke="#e2e8f0"/>
+<rect x="82" y="237" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="117" y="255" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="166" y="256" class="path">/api/_/status</text>
+<text x="858" y="255" text-anchor="end" class="resp-public">public · 200 / 503</text>
+<text x="166" y="277" class="desc">Проверка БД и схемы; алиас /_/status; JSON: status, database, schema_ready, counts...</text>
+<line x1="84" y1="288" x2="856" y2="288" stroke="#eef2f7"/>
+<rect x="82" y="303" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="117" y="321" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="166" y="322" class="path">/api/</text>
+<text x="858" y="321" text-anchor="end" class="resp-public">public · 200 text</text>
+<text x="166" y="343" class="desc">Корневой ответ сервера: Hello from Solaris app (backend-маршрут /)</text>
+<line x1="84" y1="354" x2="856" y2="354" stroke="#eef2f7"/>
+<rect x="82" y="369" width="70" height="27" rx="7" fill="#059669"/>
+<text x="117" y="387" text-anchor="middle" class="method" fill="#ffffff">POST</text>
+<text x="166" y="388" class="path">/api/register</text>
+<text x="858" y="387" text-anchor="end" class="resp-public">public · 201 / 400 / 409</text>
+<text x="166" y="409" class="desc">name, email, password, username?, avatar? или avatar_url?</text>
+<line x1="84" y1="420" x2="856" y2="420" stroke="#eef2f7"/>
+<rect x="82" y="435" width="70" height="27" rx="7" fill="#059669"/>
+<text x="117" y="453" text-anchor="middle" class="method" fill="#ffffff">POST</text>
+<text x="166" y="454" class="path">/api/login</text>
+<text x="858" y="453" text-anchor="end" class="resp-public">public · 200 / 403</text>
+<text x="166" y="475" class="desc">email, password → user_id, session_id, role, name, email, username, avatar</text>
+<g filter="url(#shadow)"><rect x="64" y="518" width="812" height="328" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="82" y="535" width="5" height="20" rx="2.5" fill="#2563eb"/>
+<text x="98" y="551" class="card-title">Пользователи</text>
+<rect x="773" y="533" width="85" height="24" rx="12" fill="#dbeafe"/>
+<text x="815.5" y="549" text-anchor="middle" class="pill" fill="#1d4ed8">SessionID</text>
+<line x1="64" y1="570" x2="876" y2="570" stroke="#e2e8f0"/>
+<rect x="82" y="585" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="117" y="603" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="166" y="604" class="path">/api/users</text>
+<text x="858" y="603" text-anchor="end" class="resp">auth · 200</text>
+<text x="166" y="625" class="desc">Список пользователей: id, name, email, role, username, avatar, avatar_url</text>
+<line x1="84" y1="636" x2="856" y2="636" stroke="#eef2f7"/>
+<rect x="82" y="651" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="117" y="669" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="166" y="670" class="path">/api/user/{id}</text>
+<text x="858" y="669" text-anchor="end" class="resp">auth · 200 / 404</text>
+<text x="166" y="691" class="desc">Профиль пользователя по id</text>
+<line x1="84" y1="702" x2="856" y2="702" stroke="#eef2f7"/>
+<rect x="82" y="717" width="70" height="27" rx="7" fill="#d97706"/>
+<text x="117" y="735" text-anchor="middle" class="method" fill="#ffffff">PATCH</text>
+<text x="166" y="736" class="path">/api/user/{id}</text>
+<text x="858" y="735" text-anchor="end" class="resp">auth · 200 / 400 / 403 / 404 / 409</text>
+<text x="166" y="757" class="desc">Изменить name, email, username, avatar (себе или администратору)</text>
+<line x1="84" y1="768" x2="856" y2="768" stroke="#eef2f7"/>
+<rect x="82" y="783" width="70" height="27" rx="7" fill="#d97706"/>
+<text x="117" y="801" text-anchor="middle" class="method" fill="#ffffff">PATCH</text>
+<text x="166" y="802" class="path">/api/user/{id}/role</text>
+<text x="858" y="801" text-anchor="end" class="resp">auth · 200 / 403</text>
+<text x="166" y="823" class="desc">Сменить роль: admin | moderator | user (только администратор)</text>
+<g filter="url(#shadow)"><rect x="924" y="170" width="812" height="394" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="942" y="187" width="5" height="20" rx="2.5" fill="#7c3aed"/>
+<text x="958" y="203" class="card-title">Книги</text>
+<rect x="1633" y="185" width="85" height="24" rx="12" fill="#ede9fe"/>
+<text x="1675.5" y="201" text-anchor="middle" class="pill" fill="#6d28d9">SessionID</text>
+<line x1="924" y1="222" x2="1736" y2="222" stroke="#e2e8f0"/>
+<rect x="942" y="237" width="70" height="27" rx="7" fill="#059669"/>
+<text x="977" y="255" text-anchor="middle" class="method" fill="#ffffff">POST</text>
+<text x="1026" y="256" class="path">/api/book</text>
+<text x="1718" y="255" text-anchor="end" class="resp">auth · 201 / 400</text>
+<text x="1026" y="277" class="desc">title, author, release_year, cover / cover_url, pages, description, language, genre, copies</text>
+<line x1="944" y1="288" x2="1716" y2="288" stroke="#eef2f7"/>
+<rect x="942" y="303" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="977" y="321" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="1026" y="322" class="path">/api/books</text>
+<text x="1718" y="321" text-anchor="end" class="resp">auth · 200</text>
+<text x="1026" y="343" class="desc">Все книги; в ответе два ключа: book и books (совместимость)</text>
+<line x1="944" y1="354" x2="1716" y2="354" stroke="#eef2f7"/>
+<rect x="942" y="369" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="977" y="387" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="1026" y="388" class="path">/api/book/{id}</text>
+<text x="1718" y="387" text-anchor="end" class="resp">auth · 200 / 404</text>
+<text x="1026" y="409" class="desc">Книга по id: owner_id, cover, cover_url, pages, description, language, genre, copies</text>
+<line x1="944" y1="420" x2="1716" y2="420" stroke="#eef2f7"/>
+<rect x="942" y="435" width="70" height="27" rx="7" fill="#d97706"/>
+<text x="977" y="453" text-anchor="middle" class="method" fill="#ffffff">PATCH</text>
+<text x="1026" y="454" class="path">/api/book/{id}</text>
+<text x="1718" y="453" text-anchor="end" class="resp">auth · 200 / 400 / 403 / 404</text>
+<text x="1026" y="475" class="desc">Изменить поля книги (владелец книги или администратор)</text>
+<line x1="944" y1="486" x2="1716" y2="486" stroke="#eef2f7"/>
+<rect x="942" y="501" width="70" height="27" rx="7" fill="#dc2626"/>
+<text x="977" y="519" text-anchor="middle" class="method" fill="#ffffff">DELETE</text>
+<text x="1026" y="520" class="path">/api/book/{id}</text>
+<text x="1718" y="519" text-anchor="end" class="resp">auth · 200</text>
+<text x="1026" y="541" class="desc">Удалить книгу; связанные передачи удаляются каскадно (ON DELETE CASCADE)</text>
+<g filter="url(#shadow)"><rect x="924" y="584" width="812" height="262" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="942" y="601" width="5" height="20" rx="2.5" fill="#c2410c"/>
+<text x="958" y="617" class="card-title">Передача книг</text>
+<rect x="1633" y="599" width="85" height="24" rx="12" fill="#ffedd5"/>
+<text x="1675.5" y="615" text-anchor="middle" class="pill" fill="#c2410c">SessionID</text>
+<line x1="924" y1="636" x2="1736" y2="636" stroke="#e2e8f0"/>
+<rect x="942" y="651" width="70" height="27" rx="7" fill="#059669"/>
+<text x="977" y="669" text-anchor="middle" class="method" fill="#ffffff">POST</text>
+<text x="1026" y="670" class="path">/api/share</text>
+<text x="1718" y="669" text-anchor="end" class="resp">auth · 200 / 400 / 403 / 404</text>
+<text x="1026" y="691" class="desc">book_id, taker_id, final_date? → {share_id}; одобряет pending-запрос, если он был</text>
+<line x1="944" y1="702" x2="1716" y2="702" stroke="#eef2f7"/>
+<rect x="942" y="717" width="70" height="27" rx="7" fill="#059669"/>
+<text x="977" y="735" text-anchor="middle" class="method" fill="#ffffff">POST</text>
+<text x="1026" y="736" class="path">/api/return</text>
+<text x="1718" y="735" text-anchor="end" class="resp">auth · 200 / 201 / 400 / 403 / 404</text>
+<text x="1026" y="757" class="desc">share_id: владелец закрывает передачу (200), взявший книгу создаёт запрос возврата (201)</text>
+<line x1="944" y1="768" x2="1716" y2="768" stroke="#eef2f7"/>
+<rect x="942" y="783" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="977" y="801" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="1026" y="802" class="path">/api/shares</text>
+<text x="1718" y="801" text-anchor="end" class="resp">auth · 200</text>
+<text x="1026" y="823" class="desc">Все активные передачи: id, book_id, giver_id, taker_id, final_date</text>
+<g filter="url(#shadow)"><rect x="64" y="866" width="812" height="262" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="82" y="883" width="5" height="20" rx="2.5" fill="#0e7490"/>
+<text x="98" y="899" class="card-title">Запросы на получение книги</text>
+<rect x="773" y="881" width="85" height="24" rx="12" fill="#cffafe"/>
+<text x="815.5" y="897" text-anchor="middle" class="pill" fill="#0e7490">SessionID</text>
+<line x1="64" y1="918" x2="876" y2="918" stroke="#e2e8f0"/>
+<rect x="82" y="933" width="70" height="27" rx="7" fill="#059669"/>
+<text x="117" y="951" text-anchor="middle" class="method" fill="#ffffff">POST</text>
+<text x="166" y="952" class="path">/api/request</text>
+<text x="858" y="951" text-anchor="end" class="resp">auth · 201 / 400 / 403 / 404 / 409</text>
+<text x="166" y="973" class="desc">book_id, final_date? → запрос владельцу; один pending на книгу и пользователя</text>
+<line x1="84" y1="984" x2="856" y2="984" stroke="#eef2f7"/>
+<rect x="82" y="999" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="117" y="1017" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="166" y="1018" class="path">/api/requests</text>
+<text x="858" y="1017" text-anchor="end" class="resp">auth · 200 / 400</text>
+<text x="166" y="1039" class="desc">?direction=incoming|outgoing|all → входящие владельцу, исходящие автору</text>
+<line x1="84" y1="1050" x2="856" y2="1050" stroke="#eef2f7"/>
+<rect x="82" y="1065" width="70" height="27" rx="7" fill="#d97706"/>
+<text x="117" y="1083" text-anchor="middle" class="method" fill="#ffffff">PATCH</text>
+<text x="166" y="1084" class="path">/api/request/{id}</text>
+<text x="858" y="1083" text-anchor="end" class="resp">auth · 200 / 400 / 403 / 404 / 409</text>
+<text x="166" y="1105" class="desc">status: approved | rejected (владелец), cancelled (автор); approved создаёт передачу</text>
+<g filter="url(#shadow)"><rect x="924" y="866" width="812" height="262" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="942" y="883" width="5" height="20" rx="2.5" fill="#be123c"/>
+<text x="958" y="899" class="card-title">Запросы на возврат книги</text>
+<rect x="1633" y="881" width="85" height="24" rx="12" fill="#ffe4e6"/>
+<text x="1675.5" y="897" text-anchor="middle" class="pill" fill="#be123c">SessionID</text>
+<line x1="924" y1="918" x2="1736" y2="918" stroke="#e2e8f0"/>
+<rect x="942" y="933" width="70" height="27" rx="7" fill="#059669"/>
+<text x="977" y="951" text-anchor="middle" class="method" fill="#ffffff">POST</text>
+<text x="1026" y="952" class="path">/api/return-request</text>
+<text x="1718" y="951" text-anchor="end" class="resp">auth · 201 / 400 / 403 / 404 / 409</text>
+<text x="1026" y="973" class="desc">{share_id} → запрос владельцу подтвердить возврат; только взявший книгу</text>
+<line x1="944" y1="984" x2="1716" y2="984" stroke="#eef2f7"/>
+<rect x="942" y="999" width="70" height="27" rx="7" fill="#2563eb"/>
+<text x="977" y="1017" text-anchor="middle" class="method" fill="#ffffff">GET</text>
+<text x="1026" y="1018" class="path">/api/return-requests</text>
+<text x="1718" y="1017" text-anchor="end" class="resp">auth · 200 / 400</text>
+<text x="1026" y="1039" class="desc">?direction=incoming|outgoing|all → входящие владельцу, исходящие взявшему книгу</text>
+<line x1="944" y1="1050" x2="1716" y2="1050" stroke="#eef2f7"/>
+<rect x="942" y="1065" width="70" height="27" rx="7" fill="#d97706"/>
+<text x="977" y="1083" text-anchor="middle" class="method" fill="#ffffff">PATCH</text>
+<text x="1026" y="1084" class="path">/api/return-request/{id}</text>
+<text x="1718" y="1083" text-anchor="end" class="resp">auth · 200 / 400 / 403 / 404 / 409</text>
+<text x="1026" y="1105" class="desc">status: confirmed | rejected (владелец), cancelled (автор); confirmed закрывает передачу</text>
+<g filter="url(#shadow)"><rect x="64" y="1148" width="812" height="372" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="82" y="1165" width="5" height="20" rx="2.5" fill="#475569"/>
+<text x="98" y="1181" class="card-title">Общие правила</text>
+<line x1="64" y1="1200" x2="876" y2="1200" stroke="#e2e8f0"/>
+<circle cx="92" cy="1221" r="3" fill="#94a3b8"/>
+<text x="106" y="1225" class="body-text"><tspan class="body-strong">Авторизация: </tspan>заголовок SessionID: &lt;session_id&gt; во всех защищённых ручках; иначе 403.</text>
+<circle cx="92" cy="1250" r="3" fill="#94a3b8"/>
+<text x="106" y="1254" class="body-text"><tspan class="body-strong">CORS: </tspan>Access-Control-Allow-Origin: *; методы GET, POST, PATCH, DELETE, OPTIONS; заголовки</text>
+<text x="106" y="1275" class="body-text">Content-Type, SessionID, Accept.</text>
+<circle cx="92" cy="1300" r="3" fill="#94a3b8"/>
+<text x="106" y="1304" class="body-text"><tspan class="body-strong">Ошибки: </tspan>400 — валидация; 403 — нет доступа/роли/сессии; 404 — не найдено; 409 — дубликат, запрос уже</text>
+<text x="106" y="1325" class="body-text">обработан или нет свободных экземпляров.</text>
+<circle cx="92" cy="1350" r="3" fill="#94a3b8"/>
+<text x="106" y="1354" class="body-text"><tspan class="body-strong">Запросы: </tspan>получение книги: pending → approved | rejected | cancelled; возврат: pending → confirmed |</text>
+<text x="106" y="1375" class="body-text">rejected | cancelled.</text>
+<circle cx="92" cy="1400" r="3" fill="#94a3b8"/>
+<text x="106" y="1404" class="body-text"><tspan class="body-strong">Прокси: </tspan>внешний запрос /api/... приходит во Flask как /...; для status добавлен алиас /_/status.</text>
+<g filter="url(#shadow)"><rect x="924" y="1148" width="812" height="372" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="942" y="1165" width="5" height="20" rx="2.5" fill="#7c3aed"/>
+<text x="958" y="1181" class="card-title">Основные DTO (JSON)</text>
+<line x1="924" y1="1200" x2="1736" y2="1200" stroke="#e2e8f0"/>
+<circle cx="952" cy="1221" r="3" fill="#94a3b8"/>
+<text x="966" y="1225" class="body-text"><tspan class="body-strong">User: </tspan>id, name, email, role, username, avatar, avatar_url</text>
+<circle cx="952" cy="1250" r="3" fill="#94a3b8"/>
+<text x="966" y="1254" class="body-text"><tspan class="body-strong">Book: </tspan>id, title, author, release_year, owner_id, cover, cover_url, pages, description, language,</text>
+<text x="966" y="1275" class="body-text">genre, copies</text>
+<circle cx="952" cy="1300" r="3" fill="#94a3b8"/>
+<text x="966" y="1304" class="body-text"><tspan class="body-strong">Share: </tspan>id, book_id, giver_id, taker_id, final_date</text>
+<circle cx="952" cy="1329" r="3" fill="#94a3b8"/>
+<text x="966" y="1333" class="body-text"><tspan class="body-strong">BookRequest: </tspan>id, book_id, requester_id, owner_id, status, final_date, share_id, created_at, updated_at</text>
+<circle cx="952" cy="1358" r="3" fill="#94a3b8"/>
+<text x="966" y="1362" class="body-text"><tspan class="body-strong">ReturnRequest: </tspan>id, share_id, book_id, requester_id, owner_id, status, created_at, updated_at (share_id = null</text>
+<text x="966" y="1383" class="body-text">после закрытия передачи)</text>
+<circle cx="952" cy="1408" r="3" fill="#94a3b8"/>
+<text x="966" y="1412" class="body-text"><tspan class="body-strong">Безопасность: </tspan>пароли и их хеши никогда не возвращаются в JSON-ответах.</text>
+<g filter="url(#shadow)"><rect x="64" y="1540" width="1672" height="168" rx="16" fill="#ffffff" stroke="#cbd5e1"/></g>
+<rect x="82" y="1557" width="5" height="20" rx="2.5" fill="#2563eb"/>
+<text x="98" y="1573" class="card-title">Статусы ручки GET /api/_/status</text>
+<text x="1716" y="1571" text-anchor="end" class="small">JSON: status, database, database_name, schema_ready, missing_tables, seeded, admin_exists, counts</text>
+<rect x="88" y="1592" width="52" height="27" rx="7" fill="#059669"/>
+<text x="114" y="1610" text-anchor="middle" class="method">200</text>
+<text x="152" y="1610" class="mono">status: &quot;ok&quot;</text>
+<text x="88" y="1651" class="desc">БД подключена, 7 таблиц созданы, администратор есть</text>
+<rect x="634" y="1592" width="52" height="27" rx="7" fill="#d97706"/>
+<text x="660" y="1610" text-anchor="middle" class="method">503</text>
+<text x="698" y="1610" class="mono">status: &quot;degraded&quot;</text>
+<text x="634" y="1651" class="desc">БД подключена, но нет части таблиц или администратора</text>
+<rect x="1184" y="1592" width="52" height="27" rx="7" fill="#dc2626"/>
+<text x="1210" y="1610" text-anchor="middle" class="method">503</text>
+<text x="1248" y="1610" class="mono">status: &quot;error&quot;</text>
+<text x="1184" y="1651" class="desc">database: &quot;disconnected&quot; — нет подключения или ошибка запроса</text>
+</svg>

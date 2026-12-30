@@ -6,7 +6,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import app.repository.repository as repo
 from app.repository.repository import DuplicateFieldError
 from app.schemas.schemas import (
+    BookRequestResponse,
     BookResponse,
+    ReturnRequestResponse,
     ShareResponse,
     UserResponse,
     normalize_username,
@@ -89,6 +91,37 @@ def share_row_to_dict(row):
     if not row:
         return None
     return ShareResponse(id=row[0], book_id=row[1], giver_id=row[2], taker_id=row[3], final_date=row[4]).model_dump()
+
+
+def book_request_row_to_dict(row):
+    if not row:
+        return None
+    return BookRequestResponse(
+        id=row[0],
+        book_id=row[1],
+        requester_id=row[2],
+        owner_id=row[3],
+        status=row[4],
+        final_date=row[5],
+        share_id=row[6],
+        created_at=row[7],
+        updated_at=row[8],
+    ).model_dump(mode='json')
+
+
+def return_request_row_to_dict(row):
+    if not row:
+        return None
+    return ReturnRequestResponse(
+        id=row[0],
+        share_id=row[1],
+        book_id=row[2],
+        requester_id=row[3],
+        owner_id=row[4],
+        status=row[5],
+        created_at=row[6],
+        updated_at=row[7],
+    ).model_dump(mode='json')
 
 
 def check_database():
@@ -345,17 +378,149 @@ def share_book(giver_id, book_id, taker_id, final_date):
     return {"share_id": share_id}, 200
 
 
-def return_book(giver_id, share_id):
+def return_book(actor_id, share_id):
     share = repo.get_share_by_id(share_id)
     if not share:
         return "Share not found", 404
-    if share[2] != giver_id:
-        return "You are not an owner of the book", 403
-
-    repo.delete_share(share_id)
-    return "Book was returned", 200
+    if share[2] == actor_id:
+        # Владелец/отдающий может закрыть передачу напрямую (старый сценарий).
+        if not repo.delete_share(share_id):
+            return "Share not found", 404
+        return "Book was returned", 200
+    if share[3] == actor_id:
+        # Взявший книгу не закрывает передачу сам, а отправляет запрос владельцу.
+        return create_return_request(actor_id, share_id)
+    return "You are not an owner of the book", 403
 
 
 def get_all_shares():
     shares = [share_row_to_dict(s) for s in repo.get_all_shares()]
     return {"shares": shares}, 200
+
+
+def create_book_request(requester_id, book_id, final_date=None):
+    book = repo.get_book_by_id(book_id)
+    if not book:
+        return "Book not found", 404
+
+    owner_id = book[4]
+    if owner_id == requester_id:
+        return {"message": "Нельзя запросить собственную книгу"}, 400
+
+    if not repo.get_user_by_id(owner_id):
+        return "User not found", 404
+
+    copies = book[10] if len(book) > 10 and book[10] is not None else 1
+    if copies <= 0 or repo.count_active_shares(book_id) >= copies:
+        return {"message": "Нет свободных экземпляров книги"}, 409
+
+    try:
+        created = repo.create_book_request(
+            book_id,
+            requester_id,
+            owner_id,
+            _clean_text(final_date),
+        )
+    except repo.DuplicateRequestError:
+        return {"message": "Запрос уже отправлен"}, 409
+    return book_request_row_to_dict(created), 201
+
+
+def get_book_requests(user_id, direction=None):
+    if direction in ('', 'all'):
+        direction = None
+    if direction not in (None, 'incoming', 'outgoing'):
+        return {"message": "Параметр direction должен быть incoming или outgoing"}, 400
+    requests = repo.get_book_requests_for_user(user_id, direction)
+    return {"requests": [book_request_row_to_dict(r) for r in requests]}, 200
+
+
+def respond_to_book_request(actor_id, request_id, new_status):
+    request_row = repo.get_book_request_by_id(request_id)
+    if not request_row:
+        return "Request not found", 404
+
+    requester_id = request_row[2]
+    owner_id = request_row[3]
+    current_status = request_row[4]
+
+    if new_status in ('approved', 'rejected'):
+        if actor_id != owner_id:
+            return {"message": "Только владелец книги может ответить на запрос"}, 403
+    else:  # cancelled
+        if actor_id != requester_id:
+            return {"message": "Отменить запрос может только его автор"}, 403
+
+    if current_status != 'pending':
+        return {"message": "Запрос уже обработан"}, 409
+
+    if new_status == 'approved':
+        try:
+            updated = repo.approve_book_request(request_id)
+        except repo.RequestConflictError as error:
+            return {"message": str(error)}, 409
+        if updated is None:
+            return "Request not found", 404
+        return book_request_row_to_dict(updated), 200
+
+    updated = repo.update_book_request_status(request_id, new_status)
+    if updated is None:
+        return {"message": "Запрос уже обработан"}, 409
+    return book_request_row_to_dict(updated), 200
+
+
+def create_return_request(requester_id, share_id):
+    share = repo.get_share_by_id(share_id)
+    if not share:
+        return "Share not found", 404
+    if share[3] != requester_id:
+        return {"message": "Запросить возврат может только пользователь, взявший книгу"}, 403
+
+    try:
+        created = repo.create_return_request(share_id, share[1], requester_id, share[2])
+    except repo.DuplicateRequestError:
+        return {"message": "Запрос на возврат уже отправлен"}, 409
+    return return_request_row_to_dict(created), 201
+
+
+def get_return_requests(user_id, direction=None):
+    if direction in ('', 'all'):
+        direction = None
+    if direction not in (None, 'incoming', 'outgoing'):
+        return {"message": "Параметр direction должен быть incoming или outgoing"}, 400
+    requests = repo.get_return_requests_for_user(user_id, direction)
+    return {"requests": [return_request_row_to_dict(r) for r in requests]}, 200
+
+
+def respond_to_return_request(actor_id, request_id, new_status):
+    request_row = repo.get_return_request_by_id(request_id)
+    if not request_row:
+        return "Request not found", 404
+
+    requester_id = request_row[3]
+    owner_id = request_row[4]
+    current_status = request_row[5]
+
+    if new_status in ('confirmed', 'rejected'):
+        if actor_id != owner_id:
+            return {"message": "Только владелец книги может подтвердить или отклонить возврат"}, 403
+    else:  # cancelled
+        if actor_id != requester_id:
+            return {"message": "Отменить запрос на возврат может только его автор"}, 403
+
+    if current_status != 'pending':
+        return {"message": "Запрос уже обработан"}, 409
+
+    if new_status == 'confirmed':
+        try:
+            updated = repo.confirm_return_request(request_id)
+        except repo.RequestConflictError as error:
+            return {"message": str(error)}, 409
+        if updated is None:
+            return "Request not found", 404
+        return return_request_row_to_dict(updated), 200
+
+    updated = repo.update_return_request_status(request_id, new_status)
+    if updated is None:
+        return {"message": "Запрос уже обработан"}, 409
+    return return_request_row_to_dict(updated), 200

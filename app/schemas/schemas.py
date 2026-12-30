@@ -1,4 +1,5 @@
 import re
+from datetime import datetime
 from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
@@ -131,3 +132,43 @@ class ShareResponse(BaseModel):
     giver_id: int
     taker_id: int
     final_date: Optional[str] = None
+
+
+class BookRequestCreate(BaseModel):
+    book_id: int
+    final_date: Optional[str] = Field(default=None, max_length=32)
+
+
+class BookRequestUpdate(BaseModel):
+    status: Literal['approved', 'rejected', 'cancelled']
+
+
+class BookRequestResponse(BaseModel):
+    id: int
+    book_id: int
+    requester_id: int
+    owner_id: int
+    status: Literal['pending', 'approved', 'rejected', 'cancelled']
+    final_date: Optional[str] = None
+    share_id: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class ReturnRequestCreate(BaseModel):
+    share_id: int
+
+
+class ReturnRequestUpdate(BaseModel):
+    status: Literal['confirmed', 'rejected', 'cancelled']
+
+
+class ReturnRequestResponse(BaseModel):
+    id: int
+    share_id: Optional[int] = None
+    book_id: int
+    requester_id: int
+    owner_id: int
+    status: Literal['pending', 'confirmed', 'rejected', 'cancelled']
+    created_at: datetime
+    updated_at: datetime

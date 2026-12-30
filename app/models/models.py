@@ -31,6 +31,29 @@ class Book(BaseModel):
     copies: int = 1
 
 
+class BookRequest(BaseModel):
+    id: Optional[int] = None
+    book_id: int
+    requester_id: int
+    owner_id: int
+    status: str = 'pending'
+    final_date: Optional[str] = None
+    share_id: Optional[int] = None
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None
+
+
+class ReturnRequest(BaseModel):
+    id: Optional[int] = None
+    share_id: Optional[int] = None
+    book_id: int
+    requester_id: int
+    owner_id: int
+    status: str = 'pending'
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None
+
+
 class Share(BaseModel):
     id: Optional[int] = None
     book_id: int
